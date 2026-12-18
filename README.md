@@ -1,73 +1,49 @@
-# React + TypeScript + Vite
+# 七八年级数学第一性原理系统复习课程
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> 适用对象：七、八年级学生、家长及课程维护者  
+> 教材范围：人教版新课标六三制（2024—2026 新版）七年级上/下、八年级上/下  
+> 线上地址：[https://shihjcnpk.github.io/math-course/](https://shihjcnpk.github.io/math-course/)
 
-Currently, two official plugins are available:
+## 核心理念：用第一性原理让孩子真正听懂
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+传统复习资料往往要求孩子背诵上百条零散结论和题型套路。本课程以**第一性原理**重新梳理七、八年级数学知识体系，把全部 48 讲压缩回五条清晰的公理根基与因果链：
 
-## React Compiler
+1. **数与式主线（第 2—11 讲）**：数是因为“不够算”才一次次长大的（负数 $\rightarrow$ 分数 $\rightarrow$ 无理数）；字母只是数字的替身，**整式加减、整式乘法、乘法公式、因式分解本质上都是同一条乘法分配律 $m(a+b)=ma+mb$ 的正用与逆用**。
+2. **方程与不等式主线（第 12—18 讲）**：以天平平衡与逆运算剥洋葱为根基，先把未知数当已知数顺着写等量关系，再用消元与等价化简不断把新问题变回已会的一元一次方程（注：第 18 讲需在学完第 31—34 讲一次函数图像后再回看打通“数形大一统”）。
+3. **几何推理主线（第 19—30 讲）**：从刚体运动不变性（平移、旋转、翻折重合即全等）、两点间线段最短、平行线同位角相等三条底层基石出发，推导内角和、全等判定、等腰/中垂线/四边形性质、勾股定理与最短路径“化折为直”。
+4. **坐标与函数主线（第 31—35 讲）**：两条垂直数轴组成坐标系，把代数式翻译成看得见的点与直线；一次函数 $y=kx+b$ 是直线只因“每向右走 $1$ 步，高度固定变化 $k$（均匀变化）”。
+5. **数据统计主线（第 36—38 讲）**：用两个核心维度体检数据——中心位置在哪（平均数、中位数、众数、四分位数与箱线图）+ 波动散得有多开（离差平方和、方差与分组）。
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 每节课的四步概念认知与四关学习法
 
-## Expanding the ESLint configuration
+- **概念四步阶梯**：`为什么要发明它？（旧方法卡在哪了）` $\rightarrow$ `生活直觉` $\rightarrow$ `第一性原理推导（从底层长出来）` $\rightarrow$ `数学表述 + 🔑 符号含义与适用边界`。
+- **单课四关设计**（支持`全文连读模式`与`专注单关模式`一键切换）：
+  1. **第 1 关：热身与定位**（3 分钟低门槛启动、知识网络前后置定位）
+  2. **第 2 关：追根溯源懂概念**（概念四步阶梯 + 紧跟概念的动态直观图解）
+  3. **第 3 关：方法与例题拆解**（核心方法推导 +“先停 3 秒想第一步”+ 题型网络 + 易错对比）
+  4. **第 4 关：实战训练与开口讲**（分层训练 + 口头讲题 + 错题卡 + D0—D14 间隔复习）
+- **知识图谱双向联动**：60 个核心知识节点实现 100% 双向对称关联，并可从任一知识点直接点进对应精讲课程。
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## 本地启动
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```powershell
+cd D:\tools\math-course
+npm install
+npm run dev -- --host 127.0.0.1
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 质量与自动化审计命令
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```powershell
+npm run audit:first-principles
+npm run audit:quality
+npm run audit:course
+npm run audit:formulas
+npm run audit:geometry
+npm run audit:visual-semantics
+npm run audit:visual
+npm run lint
+npm run build
 ```
+
+更多日常使用与家长陪伴说明见 [COURSE_USAGE_GUIDE.md](COURSE_USAGE_GUIDE.md)。

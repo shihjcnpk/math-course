@@ -33,8 +33,7 @@
 ## Maintenance Workflow
 
 1. Edit code/content locally.
-2. Run `npm run lint`.
-3. Run `npm run build`.
-4. Commit changes.
-5. Push to `origin main`.
-6. Cloudflare automatically rebuilds and deploys.
+2. Run `npm run audit:first-principles`, `npm run audit:quality`, `npm run audit:course`, `npm run audit:formulas`, `npm run audit:geometry`, `npm run audit:visual-semantics`, `npm run audit:visual`.
+3. Run `npm run lint` and `npm run build` (and `npm run audit:visual-runtime` with local dev server).
+4. Commit changes on `main` and push to `origin main`.
+5. Sync `dist/` to `gh-pages` branch worktree and push to `origin gh-pages` (for GitHub Pages `https://shihjcnpk.github.io/math-course/`).

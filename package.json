@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "audit:course": "python scripts/audit_adhd_support.py --strict",
     "audit:quality": "python scripts/audit_course_quality.py --strict",
+    "audit:first-principles": "node scripts/audit_first_principles.mjs",
     "audit:formulas": "node scripts/audit_math_formulas.mjs",
     "audit:geometry": "node scripts/audit_geometry_diagrams.mjs",
     "audit:visual-semantics": "node scripts/audit_visual_semantics.mjs",

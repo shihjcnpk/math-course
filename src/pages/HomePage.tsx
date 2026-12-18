@@ -3,6 +3,7 @@ import { modules } from '@/data/modules'
 import { getLecturesForModule } from '@/data/lectures'
 import { useStore } from '@/store'
 import ProgressBar from '@/components/shared/ProgressBar'
+import FirstPrinciplesMap from '@/components/shared/FirstPrinciplesMap'
 import { computeProgress } from '@/utils/progress'
 
 const MODULE_ICONS: Record<number, string> = {
@@ -43,6 +44,9 @@ export default function HomePage() {
           <Link to="/progress" className="text-xs text-primary-600 hover:text-primary-700">查看详细进度 →</Link>
         </div>
       </div>
+
+      {/* First-Principles Overview */}
+      <FirstPrinciplesMap />
 
       {/* Module Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">

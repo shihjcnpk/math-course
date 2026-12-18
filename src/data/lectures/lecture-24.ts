@@ -25,9 +25,9 @@ const lecture24: Lecture = {
 
   knowledgeNetwork: {
     fromWhere: [
-      '三角形基础（Lecture 23）：三边关系、内角和——全等三角形就是"完全相同"的两个三角形',
-      '几何基本概念（Lecture 19）：边和角的基本概念是理解全等条件的前提',
-      '平行线证明（Lecture 21）：几何证明的"因为……所以……理由是……"格式在全等证明中继续使用',
+      '三角形基础（第23讲）：三边关系、内角和——全等三角形就是"完全相同"的两个三角形',
+      '几何基本概念（第19讲）：边和角的基本概念是理解全等条件的前提',
+      '平行线证明（第21讲）：几何证明的"因为……所以……理由是……"格式在全等证明中继续使用',
     ],
     currentCore: [
       '全等的本质：形状和大小完全相同——通过平移、旋转、翻折可以完全重合',
@@ -36,15 +36,15 @@ const lecture24: Lecture = {
       '证明格式：在△___和△___中，列出三个等量条件，用指定方法判定全等',
     ],
     toWhere: [
-      '全等三角形综合证明（Lecture 25）：利用全等证线段等和角等——全等是几何证明的"瑞士军刀"',
-      '角平分线与垂直平分线（Lecture 26）：角平分线性质可用全等三角形证明',
-      '等腰三角形（Lecture 27）：等边对等角、三线合一——都用全等三角形来证明',
-      '四边形综合（Lecture 30）：平行四边形对边相等——用全等三角形证明',
+      '全等三角形综合证明（第25讲）：利用全等证线段等和角等——全等是几何证明的"瑞士军刀"',
+      '角平分线与垂直平分线（第26讲）：角平分线性质可用全等三角形证明',
+      '等腰三角形（第27讲）：等边对等角、三线合一——都用全等三角形来证明',
+      '四边形综合（第30讲）：平行四边形对边相等——用全等三角形证明',
     ],
-    relationDiagram: `  Lecture 23（三角形基础）
+    relationDiagram: `  第23讲（三角形基础）
            │
            ▼
-  Lecture 24 全等三角形判定
+  第24讲 全等三角形判定
   ┌─────────────────────────────────┐
   │  SSS   SAS   ASA   AAS    HL    │
   │  三边  两边  两角  两角  直角+    │
@@ -54,7 +54,7 @@ const lecture24: Lecture = {
   └────────────┬────────────────────┘
                │
                ▼
-  Lecture 25 全等三角形综合证明
+  第25讲 全等三角形综合证明
   （证边等、角等；常见辅助线）
                │
    ┌───────────┼───────────┬──────────┐
@@ -75,6 +75,9 @@ const lecture24: Lecture = {
         '反过来，判定两个三角形全等，只需验证部分元素相等——这就是五种判定方法的由来。',
       formula:
         '\\triangle ABC \\cong \\triangle DEF \\;\\Rightarrow\\; \\begin{cases} AB = DE, BC = EF, CA = FD \\\\ \\angle A = \\angle D, \\angle B = \\angle E, \\angle C = \\angle F \\end{cases}',
+      whyNeeded: "两个三角形要完全一样（全等），本来有 $3$ 条边和 $3$ 个角共 $6$ 个条件要对；难道每次都要量全 $6$ 个元素才能确认吗？",
+      firstPrincipleDerivation: "把全等定义为“通过平移、旋转或翻折能完全重合”。一旦能重合，它们的 $3$ 条对应边和 $3$ 个对应角自然全等；反过来我们想用尽可能少的条件“锁死”三角形的唯一形状，于是只需找 $3$ 个核心条件。",
+      formulaGuide: "写 $\\triangle ABC \\cong \\triangle DEF$ 时，字母顺序就是“配对暗号”：第 $1$ 个字母 $A$ 必须对第 $1$ 个字母 $D$，$B$ 对 $E$，$C$ 对 $F$；顺序写反了对应边就全找错了。",
       associationReminders: [
         '顶点顺序必须对应——△ABC≅△DEF意味着A↔D, B↔E, C↔F。顺序写错会导致对应关系错误',
         '全等的本质是"通过变换可以重合"——动画 congruent-overlay 展示平移+旋转+翻折后完全重叠的过程',
@@ -91,6 +94,9 @@ const lecture24: Lecture = {
         'SSS是最"基础"的判定——它不需要任何角的条件。',
       formula:
         '\\left.\\begin{array}{c} AB = DE \\\\ BC = EF \\\\ CA = FD \\end{array}\\right\\} \\Rightarrow \\triangle ABC \\cong \\triangle DEF \\;(SSS)',
+      whyNeeded: "日常生活中支架为什么要做成三角形而不是四边形？数学上三组边相等为什么就能锁死整个三角形？",
+      firstPrincipleDerivation: "固定底边 $BC$ 的两个端点后，第三条边 $AB$ 和 $AC$ 的长度就像两条固定长度的圆规半径，在上方只能交出唯一一个顶点 $A$（下方那个对称点翻折一下完全重合）。三边长度定死，三个角就动弹不得。",
+      formulaGuide: "使用 SSS 只需要核对三组边分别相等（不需要任何角的条件）；找第三组边时优先扫一眼两个三角形有没有**公共边**（自己等于自己）。",
       associationReminders: [
         'SSS是三角形稳定性的数学基础——三条边的长度一旦确定，三角形完全固定，不会变形',
         '这也是为什么三脚架比四脚架稳定——三角形是最稳定的多边形',
@@ -107,6 +113,9 @@ const lecture24: Lecture = {
         '关键：角必须是两边的"夹角"——位于两条已知边之间！',
       formula:
         '\\left.\\begin{array}{c} AB = DE \\\\ \\angle B = \\angle E \\\\ BC = EF \\end{array}\\right\\} \\Rightarrow \\triangle ABC \\cong \\triangle DEF \\;(SAS)',
+      whyNeeded: "有时候只知道两边长度和它们夹着的那个角（比如两条边撑开成一个固定角度），能不能把第三条边也锁死？",
+      firstPrincipleDerivation: "先画好边 $AB$，在顶点 $B$ 处用定好的角度 $\\angle B$ 朝固定方向射出一条线，再在这条射线上量出固定长度 $BC$ 找到点 $C$——此时端点 $A$ 和 $C$ 已被钉死，连接 $AC$ 只有唯一画法！",
+      formulaGuide: "看字母排列顺序 **S-A-S**：中间的 **A**（角）必须稳稳夹在两条已知边 **S** 之间！如果给的角不在两条边中间，就不能用 SAS。",
       associationReminders: [
         'SAS中的A必须在两个S之间——如果角不是"夹角"，那就不是SAS而是SSA（不成立！）',
         'SAS是五种判定中用得最多的之一——因为题目常给"两边相等+一个角相等"',
@@ -126,6 +135,9 @@ const lecture24: Lecture = {
         '\\text{ASA: } \\angle B = \\angle E, \\; BC = EF, \\; \\angle C = \\angle F \\\\' +
         '\\text{AAS: } \\angle A = \\angle D, \\; \\angle B = \\angle E, \\; BC = EF \\;(BC\\text{是}\\angle A\\text{的对边}) \\\\' +
         '\\text{HL: } \\angle C = \\angle F = 90°, \\; AB = DE, \\; BC = EF',
+      whyNeeded: "如果给的是两个角和一条边，或者给了一个直角，怎么判全等？为什么同学们老把“SSA”当成真的判定方法踩坑？",
+      firstPrincipleDerivation: "①画一条底边 $BC$，两头各定好角度（ASA），两条射线必然只相交出一个顶点 $A$；知道两角其实就知道了第三个角（内角和 $180^\\circ$），所以 AAS 能直接转化为 ASA！②画直角后再固定一条直角边和斜边（HL），由勾股定理（或圆弧唯一交点）第三边自动锁死。③但一般 SSA 用圆规画弧会与射线交出两个不同点，所以三角形不唯一！",
+      formulaGuide: "五条路各自口诀：ASA（边夹在两角中间）、AAS（边是其中一角的对边）、HL（必须是直角三角形且已知斜边 + 一条直角边）。**终极红线：普通三角形绝对没有 SSA 和 AAA！**",
       associationReminders: [
         'ASA和AAS都只需要两个角和一条边——区别是边的位置：ASA的边在两组角之间（夹边），AAS的边是某一组角的对边',
         'HL只适用于直角三角形——如果题目没有明确说"直角三角形"，不能使用HL',
@@ -427,15 +439,15 @@ const lecture24: Lecture = {
     knowledgeTransfer: [
       {
         id: 'ex-24-transfer-1',
-        question: '（连接Lecture 25——全等三角形的应用）\n如图，在△ABC中，D是BC的中点。过C作CE∥AB交AD的延长线于E。\n(1)求证：△ABD ≅ △ECD。\n(2)由全等能推出AB=CE吗？为什么？\n(3)这个图形在全等证明中有什么特殊意义？',
+        question: '（连接第25讲——全等三角形的应用）\n如图，在△ABC中，D是BC的中点。过C作CE∥AB交AD的延长线于E。\n(1)求证：△ABD ≅ △ECD。\n(2)由全等能推出AB=CE吗？为什么？\n(3)这个图形在全等证明中有什么特殊意义？',
         answer: '(1)在△ABD和△ECD中，D是BC中点，所以BD=CD；∠ADB=∠CDE（对顶角）；∠ABD=∠ECD（两直线平行，内错角相等）。边BD、CD分别是这两组已知角的夹边，所以△ABD≅△ECD（ASA）。\n\n(2)由全等三角形对应边相等，得AB=CE。\n\n(3)这个图形通过平行线、对顶角和中点构造全等，把线段AB的长度关系“搬运”到CE。',
         hint: '利用平行线提供等角条件、对顶角提供等角条件、中点提供等边条件→AAS。',
         difficulty: 'transfer',
         flaggedConceptIds: ['congruent-triangles', 'parallel-lines-angles'],
         knowledgeChain: [
-          '三角形全等的判定方法（Lecture 24）',
+          '三角形全等的判定方法（第24讲）',
           '利用全等关系进行"等量搬运"（移花接木）',
-          '为证明边等和角等提供工具→Lecture 25全等三角形综合证明',
+          '为证明边等和角等提供工具→第25讲全等三角形综合证明',
           '倍长中线法→一个常见的几何构造规律',
         ],
       },

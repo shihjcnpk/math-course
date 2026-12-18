@@ -16,7 +16,7 @@ const lecture42: Lecture = {
     durationMinutes: 60,
     oneLineMainIdea:
       '角度计算的根本是找关系——对顶角相等、平行线角关系、三角形内角和、外角定理。一道复杂的角度题通常是3-5个简单定理的串联。',
-    conceptIds: [],
+    conceptIds: ['basic-geometry', 'intersecting-lines', 'parallel-lines-angles', 'triangle-basics'],
     prerequisiteLectureIds: [19, 20, 23],
     followupLectureIds: [],
     isFullContent: false,
@@ -67,6 +67,9 @@ const lecture42: Lecture = {
         '角度计算的推理链：从已知角出发，利用几何定理逐步推算出其他角的度数，直到求出目标角。每步推理的形式是：条件（已知角的度数+图形中的几何关系）+定理（如对顶角相等、三角形内角和等）→结论（新角的度数）。复杂角度题通常需要3-5步推理。',
       formula:
         '$$\\text{已知角 } \\alpha \\xrightarrow{\\text{定理1}} \\text{中间角 } \\beta \\xrightarrow{\\text{定理2}} \\text{中间角 } \\gamma \\xrightarrow{\\text{定理3}} \\text{目标角 } \\theta$$',
+      whyNeeded: "综合几何求角度题往往弯弯绕绕隔着五六个角，光靠一步对顶角或内角和够不着目标，需要学会像接力赛一样把角度一步步传递过去。",
+      firstPrincipleDerivation: "角度计算是一场接力赛：已知角 $\\alpha$ 本身就是能量，利用“对顶角相等、邻补角 $180^\\circ$、平行线同位/内错/同旁内角、角平分线、三角形内角和 $180^\\circ$、外角定理”把度数一站一站递推到未知角 $\\theta$。",
+      formulaGuide: "当算不出某个中间角具体是多少度时，千万别慌——试着把其中最小的角**设成未知数 $x$**（方程思想进几何），顺着角度关系列出一个一元一次方程照样秒解！",
       associationReminders: [
         '关联提醒（知识链：角度计算→几何证明）：角度计算和几何证明用的是同一套定理，区别在于：角度计算是"前推"（已知角度→推未知角度），几何证明是"逆推"（要证什么→需要什么条件）。角度计算的能力是几何证明的前置条件——如果连角度都算不出来，就更谈不上证明。',
         '关联提醒（知识链：平行线→三角形内角和）：三角形内角和=180°可以用平行线证明（过顶点作对边的平行线，利用内错角相等把三个角搬到一条直线上）。这说明"三角形内角和"不是独立的定理，它是"平行线角关系"的推论。知识链：平行线角关系→三角形内角和→多边形内角和。',
@@ -80,6 +83,9 @@ const lecture42: Lecture = {
         '三角形外角定理：三角形的一个外角等于与它不相邻的两个内角之和。即如图，∠ACD是△ABC中∠C的外角（∠ACD+∠ACB=180°），则∠ACD=∠A+∠B。此定理可直接由"内角和=180°（∠A+∠B+∠ACB=180°）"和"邻补角互补（∠ACD+∠ACB=180°）"联立得到。',
       formula:
         '$$\\angle ACD = \\angle A + \\angle B \\quad (\\triangle ABC\\text{中} C\\text{处的外角})$$ $$\\text{推导：}\\angle A+\\angle B+\\angle ACB=180°\\text{，}\\angle ACD+\\angle ACB=180°\\text{，两式相减}$$',
+      whyNeeded: "很多孩子求外角或倒角时老喜欢先算邻补角再套 $180^\\circ$ 减来减去，不仅慢而且容易算错；外角定理能直接砍掉一半步骤。",
+      firstPrincipleDerivation: "因为三角形三个内角加起来是 $180^\\circ$（$\\angle A+\\angle B+\\angle ACB=180^\\circ$），同时 $\\angle C$ 的外角 $\\angle ACD$ 和 $\\angle ACB$ 拼成平角也是 $180^\\circ$（$\\angle ACD+\\angle ACB=180^\\circ$），两式一对比拿掉共同的 $\\angle ACB$，立刻得出外角等于另外两个不相邻内角之和！",
+      formulaGuide: "公式中 $\\angle ACD$ 是 $\\triangle ABC$ 延长 $BC$ 到 $D$ 形成的外角，它**严格等于与它不相邻的两个内角 $\\angle A+\\angle B$**，因此它必定比其中任意一个不相邻内角都大！",
       associationReminders: [
         '关联提醒（知识链：外角定理→"镖形"角度问题）：一个常见变体——四边形内有一点P，求∠APB+∠A+∠B的关系。这类问题通过连接辅助线构造三角形，利用外角定理一步到位。不熟悉外角定理的学生会绕很远。',
         '关联提醒（知识链：外角定理→北京中考"角度推断"选择/填空题）：北京中考常在选填题中出现"已知∠A=α，∠B=β，则∠C的外角=？"——不考复杂计算，考的是你能否快速识别可以用外角定理。',

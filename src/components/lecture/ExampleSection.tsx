@@ -51,6 +51,12 @@ function QuestionCard({ question: q, threads, lectureId, questionIndex }: { ques
         <p className="text-xs font-medium text-green-700 mb-1">例题</p>
         <p className="text-sm text-gray-800 mb-2 leading-relaxed"><MathText>{q.example.problem}</MathText></p>
         <GeometryExampleDiagram lectureId={lectureId} questionIndex={questionIndex} problem={q.example.problem} />
+        {q.solutionSteps[0] && (
+          <div className="my-2 rounded-md border border-indigo-200 bg-indigo-50/80 px-3 py-2 text-xs text-indigo-950">
+            <span className="font-semibold text-indigo-800">🧠 先停3秒想第一步：</span>
+            <MathText>{q.solutionSteps[0]}</MathText>
+          </div>
+        )}
         <div className="text-sm text-gray-700 space-y-1">
           {q.example.stepByStepAnalysis.map((s, j) => (
             <p key={j} className="leading-relaxed"><MathText>{s}</MathText></p>

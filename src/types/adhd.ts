@@ -32,6 +32,14 @@ export interface KnowledgeThreadDefinition {
   id: KnowledgeThreadId
   name: string
   core_question: string
+  /** 最底层不可再拆的公理/根基（孩子大白话版） */
+  first_principle_axiom: string
+  /** 旧工具卡在了哪里？为什么要发明它？ */
+  why_invented: string
+  /** 从一条根基一步步推导出整条主线的因果生成链 */
+  derivation_chain: string[]
+  /** 看穿本质的一句话（多章合一的降维洞察） */
+  unifying_insight: string
   sequence: string[]
   textbook_chapter_ids: number[]
   lecture_ids: number[]

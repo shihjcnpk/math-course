@@ -25,9 +25,9 @@ const lecture26: Lecture = {
 
   knowledgeNetwork: {
     fromWhere: [
-      '全等三角形（Lecture 24-25）：角平分线和垂直平分线的性质都是用全等三角形（AAS/HL/SAS）证明的',
-      '几何基本元素（Lecture 19）：角平分线的定义、垂线的概念和作图',
-      '相交线与垂线（Lecture 20）：垂直的定义、垂线段最短的性质',
+      '全等三角形（第24讲-25）：角平分线和垂直平分线的性质都是用全等三角形（AAS/HL/SAS）证明的',
+      '几何基本元素（第19讲）：角平分线的定义、垂线的概念和作图',
+      '相交线与垂线（第20讲）：垂直的定义、垂线段最短的性质',
     ],
     currentCore: [
       '角平分线性质定理：角平分线上的点到角的两边距离相等（用AAS全等证明）',
@@ -37,15 +37,15 @@ const lecture26: Lecture = {
       '尺规作图：作角平分线和线段的垂直平分线——全等三角形的直接应用',
     ],
     toWhere: [
-      '等腰三角形三线合一（Lecture 27）：底边的垂直平分线=顶角的平分线=底边中线=底边高线',
-      '轴对称（Lecture 27-28）：对称轴本质上就是对应点连线的垂直平分线',
-      '最短路径/将军饮马（Lecture 28）：反射法利用对称——对称的本质是垂直平分线',
+      '等腰三角形三线合一（第27讲）：底边的垂直平分线=顶角的平分线=底边中线=底边高线',
+      '轴对称（第27讲-28）：对称轴本质上就是对应点连线的垂直平分线',
+      '最短路径/将军饮马（第28讲）：反射法利用对称——对称的本质是垂直平分线',
     ],
     relationDiagram: `  全等三角形(L24-25)         几何基本元素(L19)
            │                          │
            └────────────┬─────────────┘
                         ▼
-           Lecture 26 角平分线与垂直平分线
+           第26讲 角平分线与垂直平分线
            ┌──────────────────────────────────┐
            │ 角平分线              垂直平分线    │
            │ 性质：点→距离相等      性质：点→距离相等│
@@ -71,6 +71,9 @@ const lecture26: Lecture = {
         '→ △POD≅△POE（AAS）→ PD=PE（全等三角形对应边相等）。',
       formula:
         '\\text{若点}P\\text{在}\\angle AOB\\text{的平分线上} \\Rightarrow P\\text{到}OA\\text{的距离} = P\\text{到}OB\\text{的距离}',
+      whyNeeded: "前面学了角平分线只管平分角度，但实际作图和找对称点时，常常需要把“角相等”转化成“点到两条边的垂直距离相等”。",
+      firstPrincipleDerivation: "在角平分线 $OC$ 上任选点 $P$ 向两边作垂线 $PD \\perp OA, PE \\perp OB$。在 $\\triangle OPD$ 和 $\\triangle OPE$ 中，有直角相等、角平分线分出的角相等、还有公共斜边 $OP$，用 **AAS** 一秒证出两三角形全等，所以 $PD=PE$！",
+      formulaGuide: "注意“距离”二字极其严格：必须是从 $P$ 向角的两边作**垂线段**（标 $90^\\circ$ 直角符号），斜着连出来的线段不算数！",
       associationReminders: [
         '距离必须是垂线段——点到角边的"垂直距离"，斜线段不算"距离"',
         '性质定理的逆命题也成立——这就是判定定理（互为逆定理）',
@@ -89,6 +92,9 @@ const lecture26: Lecture = {
         '→ △PAO≅△PBO（SAS）→ PA=PB。',
       formula:
         '\\text{若点}P\\text{在线段}AB\\text{的垂直平分线上} \\Rightarrow PA = PB',
+      whyNeeded: "要在一条马路上建一个到 $A,B$ 两个村子距离完全相等的车站，该选在哪里？全靠垂直平分线定位。",
+      firstPrincipleDerivation: "直线 $l$ 垂直于 $AB$ 且过中点 $O$（$AO=BO, \\angle AOP=\\angle BOP=90^\\circ$）。取线上任意一点 $P$ 连 $PA,PB$，再加上公共边 $PO$，用 **SAS** 瞬间证出 $\\triangle PAO \\cong \\triangle PBO$，所以 $PA=PB$！",
+      formulaGuide: "对比记忆防混：角平分线管的是点到**两条射线（边）的垂距**相等；垂直平分线（中垂线）管的是点到**线段两个端点**的直线距离相等（$PA=PB$）。",
       associationReminders: [
         '垂直平分线=垂直+过中点——两个条件缺一不可',
         '垂直平分线可以看作所有"到A和B距离相等"的点的集合',
@@ -111,6 +117,9 @@ const lecture26: Lecture = {
       formula:
         '\\text{性质：位置}\\Rightarrow\\text{等距关系} \\qquad ' +
         '\\text{判定：等距关系}\\Rightarrow\\text{位置}',
+      whyNeeded: "几何题里经常问“求证点 $P$ 在角平分线上”或“求证直线是垂直平分线”，很多孩子把“性质”和“判定”搞反了。",
+      firstPrincipleDerivation: "性质是“已知站在这条特殊线上 $\\rightarrow$ 推出距离相等”；把条件和结论反过来，借助全等三角形（HL）同样能证明“只要距离相等 $\\rightarrow$ 就一定站在这条线上”（判定）。互逆关系让我们既能用线推等距，也能用等距定位点。",
+      formulaGuide: "辨别口诀“看最后要证什么”：要证 $PD=PE$（或 $PA=PB$）的用**性质**；已经知道等距，反过来要证“平分角”或“点在中垂线上”的用**判定**。",
       associationReminders: [
         '类比平行线：判定"角→平行"，性质"平行→角"——同样的互逆逻辑',
         '做题口诀："证等距用性质，证在线上用判定"',
@@ -126,6 +135,9 @@ const lecture26: Lecture = {
         '依据：OC=OD，CE=DE，OE=OE → △OCE≅△ODE（SSS）→ ∠COE=∠DOE。\n\n' +
         '作已知线段的垂直平分线：(1)分别以A、B为圆心，大于½AB的相等半径画弧，交于C、D；(2)过C、D作直线即为垂直平分线。\n' +
         '依据：CA=CB，DA=DB → C和D都在AB的垂直平分线上 → 两点确定一条直线。',
+      whyNeeded: "直尺和量角器只能粗略估计，古代数学家只用无刻度直尺和圆规就能做出严丝合缝的平分线，背后靠的正是全等。",
+      firstPrincipleDerivation: "尺规作图根本不是靠运气，它是在手动画一个 **SSS 全等三角形**！以 $O$ 为圆心画弧截得 $OC=OD$，再以 $C,D$ 为圆心用等半径画弧交于 $E$ 得 $CE=DE$，加上公共边 $OE=OE$，造出 $\\triangle OCE \\cong \\triangle ODE$（SSS），角度当然严格平分。",
+      formulaGuide: "作垂直平分线时，圆规张开的半径必须**严格大于 $\\frac{1}{2}AB$**，否则两段圆弧在中间碰不到一起，根本找不出交点；考试必须保留清晰的圆弧作图痕迹。",
       associationReminders: [
         '角平分线作图的关键是构造SSS全等来证角相等',
         '垂直平分线作图的关键是构造两个到两端等距的点',
@@ -546,7 +558,7 @@ const lecture26: Lecture = {
       {
         id: 'ex-26-transfer-1',
         question:
-          '（预习Lecture 27：等腰三角形）\n在△ABC中，AB=AC，D是BC上任意一点，DE⊥AB于E，DF⊥AC于F。\n(1) 求证：DE+DF为定值。\n(2) 这个定值等于什么？',
+          '（预习第27讲：等腰三角形）\n在△ABC中，AB=AC，D是BC上任意一点，DE⊥AB于E，DF⊥AC于F。\n(1) 求证：DE+DF为定值。\n(2) 这个定值等于什么？',
         answer:
           '(1) 连接AD。\n' +
           'S△ABC = S△ABD + S△ADC\n' +

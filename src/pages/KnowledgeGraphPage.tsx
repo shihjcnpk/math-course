@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { ReactFlowProvider } from 'reactflow'
 import { knowledgeNodes } from '@/data/knowledge-nodes'
+import { getLectureMeta } from '@/data/lectures'
 import { getKnowledgeNeighborhood } from '@/data/knowledge-relationships'
 import { CATEGORY_LABELS, CATEGORY_COLORS } from '@/types'
 import type { ConceptCategory } from '@/types'
@@ -288,6 +289,31 @@ function NodeDetailPanel({
 
       {/* Description */}
       <p className="text-gray-600 text-sm mb-5">{node.description}</p>
+
+      {/* Corresponding lectures */}
+      {node.lectureIds.length > 0 && (
+        <div className="mb-5 rounded-lg border border-indigo-200 bg-indigo-50/70 p-3">
+          <h3 className="font-semibold text-indigo-900 text-xs mb-2">
+            📚 对应精讲课程（点这里直接学）
+          </h3>
+          <div className="space-y-1.5">
+            {node.lectureIds.map((lid) => {
+              const lec = getLectureMeta(lid)
+              if (!lec) return null
+              return (
+                <Link
+                  key={lid}
+                  to={`/lectures/${lid}`}
+                  className="flex items-center justify-between gap-2 rounded-md bg-white px-2.5 py-1.5 text-xs font-medium text-indigo-700 border border-indigo-100 hover:border-indigo-300 hover:bg-indigo-50 transition-colors"
+                >
+                  <span className="truncate">第{lid}讲：{lec.title}</span>
+                  <span className="flex-shrink-0 text-indigo-500">去学习 →</span>
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Neighborhood */}
       {neighborhood && (

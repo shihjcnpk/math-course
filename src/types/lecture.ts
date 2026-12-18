@@ -35,6 +35,10 @@ export interface LectureMeta {
   followupLectureIds: number[]
   /** Is this one of the 5 priority full-content lectures? */
   isFullContent: boolean
+  /** 首次按第一性原理因果顺序学习时推荐的下一讲 ID */
+  recommendedNextLectureId?: number
+  /** 第一性原理学习顺序或前置依赖提醒 */
+  learningOrderNote?: string
 }
 
 /** Knowledge network navigation for a lecture */
@@ -52,12 +56,18 @@ export interface KnowledgeNetwork {
 /** Concept explanation section */
 export interface ConceptExplanation {
   title: string
+  /** 第一性原理追问：旧知识哪里不够用了？为什么要发明这个概念？ */
+  whyNeeded?: string
   /** Life analogy or intuitive explanation first */
   everydayAnalogy: string
+  /** 从底层公理/已学旧知一步步长出来的推导过程（不靠死记硬背） */
+  firstPrincipleDerivation?: string
   /** Formal math description */
   formalDefinition: string
   /** KaTeX formula if applicable */
   formula?: string
+  /** 公式符号与变量拆解：每个字母含义、限制条件与生活场景迁移 */
+  formulaGuide?: string
   /** Related reminders */
   associationReminders: string[]
 }

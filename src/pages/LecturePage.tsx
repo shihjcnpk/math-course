@@ -74,6 +74,14 @@ export default function LecturePage() {
   const setLastStudied = useStore((s) => s.setLastStudied)
   const addStudyTime = useStore((s) => s.addStudyTime)
 
+  const [focusMode, setFocusMode] = useState(false)
+  const [stageState, setStageState] = useState<{ lectureId: number; stage: 1 | 2 | 3 | 4 }>({
+    lectureId: id,
+    stage: 1,
+  })
+  const activeStage: 1 | 2 | 3 | 4 = stageState.lectureId === id ? stageState.stage : 1
+  const setActiveStage = (stage: 1 | 2 | 3 | 4) => setStageState({ lectureId: id, stage })
+
   useEffect(() => {
     setLastStudied(id)
     const timer = window.setInterval(() => {
@@ -91,12 +99,29 @@ export default function LecturePage() {
   const nextId = getNextLectureId(id)
   const prevLecture = prevId ? getLectureMeta(prevId) : null
   const nextLecture = nextId ? getLectureMeta(nextId) : null
+  const recommendedNextLecture = displayMeta.recommendedNextLectureId
+    ? getLectureMeta(displayMeta.recommendedNextLectureId)
+    : null
   const contentAnimations = (content?.animationIds ?? [])
     .map((animationId) => getAnimationById(animationId))
     .filter((animation): animation is NonNullable<typeof animation> => Boolean(animation))
   const animations = [...getAnimationsForLecture(id), ...contentAnimations]
     .filter((animation, index, all) => all.findIndex((item) => item.id === animation.id) === index)
   const displayAnimations = animations.filter((anim) => hasAnimationComponent(anim.id))
+
+  const stageItems: Array<{ stage: 1 | 2 | 3 | 4; label: string }> = [
+    { stage: 1, label: '第1关：热身与定位' },
+    { stage: 2, label: '第2关：追根溯源懂概念' },
+    { stage: 3, label: '第3关：方法与例题拆解' },
+    { stage: 4, label: '第4关：实战训练与开口讲' },
+  ]
+  const showStage = (stage: 1 | 2 | 3 | 4) => !focusMode || activeStage === stage
+  const handleStageClick = (stage: 1 | 2 | 3 | 4) => {
+    setActiveStage(stage)
+    if (!focusMode) {
+      document.getElementById(`lecture-stage-${stage}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
 
   const handleStatusChange = (newStatus: LectureStatus) => {
     markLectureStatus(id, newStatus)
@@ -120,7 +145,7 @@ export default function LecturePage() {
         <p className="text-gray-500 mt-1 text-lg leading-relaxed"><MathText>{displayMeta.oneLineMainIdea}</MathText></p>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-8">
+      <div className="flex flex-wrap gap-2 mb-6">
         {(['not-started', 'in-progress', 'needs-review', 'error-prone', 'mastered'] as LectureStatus[]).map((s) => (
           <button
             key={s}
@@ -136,129 +161,209 @@ export default function LecturePage() {
         ))}
       </div>
 
-      {lessonSupport && <AdhdLessonStart support={lessonSupport} threads={knowledgeThreads} />}
-
-      <section className="mb-8 p-4 bg-white rounded-lg border border-gray-200">
-        <h2 className="font-semibold text-gray-800 mb-3">讲次链路</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-          <div>
-            <h3 className="font-medium text-amber-600 mb-1">前置讲次</h3>
-            <ul className="space-y-1">
-              {displayMeta.prerequisiteLectureIds.map((pid) => {
-                const pl = getLectureMeta(pid)
-                return pl ? (
-                  <li key={pid}>
-                    <Link to={`/lectures/${pid}`} className="text-gray-600 hover:text-primary-600">
-                      第{pid}讲：{pl.title}
-                    </Link>
-                  </li>
-                ) : null
-              })}
-              {displayMeta.prerequisiteLectureIds.length === 0 && (
-                <li className="text-gray-400">本讲是这条知识链的起点</li>
-              )}
-            </ul>
+      {/* 4-stage navigation bar + optional single-stage focus mode */}
+      <div className="mb-6 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
+            {stageItems.map((item) => {
+              const active = activeStage === item.stage
+              return (
+                <button
+                  key={item.stage}
+                  type="button"
+                  onClick={() => handleStageClick(item.stage)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
+                    active
+                      ? 'border-indigo-500 bg-indigo-50 text-indigo-800'
+                      : 'border-gray-200 bg-gray-50 text-gray-600 hover:border-indigo-300'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              )
+            })}
           </div>
-          <div>
-            <h3 className="font-medium text-blue-600 mb-1">本讲概念</h3>
-            <ul className="space-y-1">
-              {displayMeta.conceptIds.map((cid) => {
-                const node = getNodeById(cid)
-                return node ? (
-                  <li key={cid} className="flex items-center gap-1">
-                    <ConceptTag conceptId={cid} />
-                  </li>
-                ) : null
-              })}
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-medium text-green-600 mb-1">后续讲次</h3>
-            <ul className="space-y-1">
-              {displayMeta.followupLectureIds.map((fid) => {
-                const fl = getLectureMeta(fid)
-                return fl ? (
-                  <li key={fid}>
-                    <Link to={`/lectures/${fid}`} className="text-gray-600 hover:text-primary-600">
-                      第{fid}讲：{fl.title}
-                    </Link>
-                  </li>
-                ) : null
-              })}
-              {displayMeta.followupLectureIds.length === 0 && (
-                <li className="text-gray-400">本讲当前是这条知识链的终点</li>
-              )}
-            </ul>
-          </div>
+          <button
+            type="button"
+            onClick={() => setFocusMode((v) => !v)}
+            className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+              focusMode
+                ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                : 'border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50'
+            }`}
+          >
+            {focusMode ? '切换为全文连读模式' : '切换为专注单关模式'}
+          </button>
         </div>
-      </section>
+      </div>
 
-      {displayMeta.objectives.length > 0 && (
-        <section className="mb-8">
-          <h2 className="font-semibold text-gray-800 mb-2">学习目标</h2>
-          <ul className="list-disc list-inside space-y-1 text-gray-600">
-            {displayMeta.objectives.map((obj, i) => <li key={i}><MathText>{obj}</MathText></li>)}
-          </ul>
-        </section>
+      {displayMeta.learningOrderNote && (
+        <div className="mb-6 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950">
+          <p className="font-semibold text-sky-900 mb-1">🧭 第一性原理学习路线提示</p>
+          <p className="leading-relaxed"><MathText>{displayMeta.learningOrderNote}</MathText></p>
+          {recommendedNextLecture && (
+            <Link
+              to={`/lectures/${recommendedNextLecture.id}`}
+              className="inline-block mt-2 text-xs font-semibold text-sky-800 bg-white border border-sky-300 px-3 py-1 rounded-md hover:bg-sky-100"
+            >
+              推荐下一步：第{recommendedNextLecture.id}讲 {recommendedNextLecture.title} →
+            </Link>
+          )}
+        </div>
       )}
 
-      {displayMeta.overview && (
-        <section className="mb-8 lecture-content">
-          <h2 className="font-semibold text-gray-800 mb-2">本讲概述</h2>
-          <p className="text-gray-600 leading-relaxed"><MathText>{displayMeta.overview}</MathText></p>
-        </section>
+      {showStage(1) && (
+        <div id="lecture-stage-1">
+          {lessonSupport && <AdhdLessonStart support={lessonSupport} threads={knowledgeThreads} />}
+
+          <section className="mb-8 p-4 bg-white rounded-lg border border-gray-200">
+            <h2 className="font-semibold text-gray-800 mb-3">讲次链路</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+              <div>
+                <h3 className="font-medium text-amber-600 mb-1">前置讲次</h3>
+                <ul className="space-y-1">
+                  {displayMeta.prerequisiteLectureIds.map((pid) => {
+                    const pl = getLectureMeta(pid)
+                    return pl ? (
+                      <li key={pid}>
+                        <Link to={`/lectures/${pid}`} className="text-gray-600 hover:text-primary-600">
+                          第{pid}讲：{pl.title}
+                        </Link>
+                      </li>
+                    ) : null
+                  })}
+                  {displayMeta.prerequisiteLectureIds.length === 0 && (
+                    <li className="text-gray-400">本讲是这条知识链的起点</li>
+                  )}
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-medium text-blue-600 mb-1">本讲概念</h3>
+                <ul className="space-y-1">
+                  {displayMeta.conceptIds.map((cid) => {
+                    const node = getNodeById(cid)
+                    return node ? (
+                      <li key={cid} className="flex items-center gap-1">
+                        <ConceptTag conceptId={cid} />
+                      </li>
+                    ) : null
+                  })}
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-medium text-green-600 mb-1">后续讲次</h3>
+                <ul className="space-y-1">
+                  {displayMeta.followupLectureIds.map((fid) => {
+                    const fl = getLectureMeta(fid)
+                    return fl ? (
+                      <li key={fid}>
+                        <Link to={`/lectures/${fid}`} className="text-gray-600 hover:text-primary-600">
+                          第{fid}讲：{fl.title}
+                        </Link>
+                      </li>
+                    ) : null
+                  })}
+                  {displayMeta.followupLectureIds.length === 0 && (
+                    <li className="text-gray-400">本讲当前是这条知识链的终点</li>
+                  )}
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          {displayMeta.objectives.length > 0 && (
+            <section className="mb-8">
+              <h2 className="font-semibold text-gray-800 mb-2">学习目标</h2>
+              <ul className="list-disc list-inside space-y-1 text-gray-600">
+                {displayMeta.objectives.map((obj, i) => <li key={i}><MathText>{obj}</MathText></li>)}
+              </ul>
+            </section>
+          )}
+
+          {displayMeta.overview && (
+            <section className="mb-8 lecture-content">
+              <h2 className="font-semibold text-gray-800 mb-2">本讲概述</h2>
+              <p className="text-gray-600 leading-relaxed"><MathText>{displayMeta.overview}</MathText></p>
+            </section>
+          )}
+        </div>
       )}
 
       <Suspense fallback={<div className="text-center py-8 text-gray-400">加载课程内容中...</div>}>
         {content ? (
           <>
-            <ConnectionSection network={content.knowledgeNetwork} />
-            <ConceptSection concepts={content.concepts} lectureId={id} />
-            <LearningPause title="暂停一下" prompt="先用一句话说出本讲最重要的概念，再继续学习解题方法。" />
-            <MethodSection methods={content.coreMethods} />
-            <LearningPause title="想一想" prompt="接下来每道题先说出所属知识主线、题型和第一步，再展开计算或证明。" />
-            <ExampleSection questions={content.typicalQuestions} threads={knowledgeThreads} lectureId={id} />
-            <ErrorAnalysisSection mistakes={content.commonMistakes} />
-            <LearningPause title="检查一下" prompt="回看刚才的例题：关键词圈了吗？题型和第一步说清楚了吗？休息3分钟后再做变式训练。" />
-            <ExerciseSection
-              basic={content.exercises.basic}
-              intermediate={content.exercises.intermediate}
-              challenge={content.exercises.challenge}
-              knowledgeTransfer={content.exercises.knowledgeTransfer}
-              lectureId={id}
-              lectureTitle={displayMeta.title}
-            />
-            <LearningPause title="说一说" prompt="请用一句话说出本节核心知识，再说出它从哪里来、下一步会用到哪里。" />
-            <OralTaskSection task={content.oralTask} lectureId={id} />
+            {showStage(1) && <ConnectionSection network={content.knowledgeNetwork} />}
 
-            {content.errorCard.fields.errorNumber && (
-              <section className="mb-8 p-4 bg-white rounded-lg border border-gray-200">
-                <h2 className="font-semibold text-gray-800 mb-3">错题复盘卡</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
-                  {[
-                    ['编号', content.errorCard.fields.errorNumber],
-                    ['类型', content.errorCard.fields.errorType],
-                    ['错因', content.errorCard.fields.errorReason],
-                    ['正确方法', content.errorCard.fields.correctMethod],
-                    ['同类再练', content.errorCard.fields.similarPractice],
-                  ].map(([label, value]) => (
-                    <div key={label} className={label === '同类再练' ? 'md:col-span-2' : ''}>
-                      <div className="flex gap-2">
-                        <span className="font-medium text-gray-700 flex-shrink-0">{label}：</span>
-                        <span className="text-gray-600"><MathText>{value}</MathText></span>
-                      </div>
-                      {label === '同类再练' && (
-                        <GeometryExampleDiagram
-                          lectureId={id}
-                          problem={value}
-                          context="exercise"
-                          diagramId="error-card-similar"
-                        />
-                      )}
+            {showStage(2) && (
+              <div id="lecture-stage-2">
+                <ConceptSection concepts={content.concepts} lectureId={id} />
+                {displayAnimations.length > 0 && (
+                  <section className="mb-8 p-4 bg-white rounded-lg border border-indigo-200">
+                    <h2 className="font-semibold text-indigo-950 mb-3">🎬 动态直观图解（动手点一点，看懂底层过程）</h2>
+                    <div className="grid grid-cols-1 gap-4">
+                      {displayAnimations.map((anim) => (
+                        <AnimationPlayer key={anim.id} animationId={anim.id} />
+                      ))}
                     </div>
-                  ))}
-                </div>
-              </section>
+                  </section>
+                )}
+                <LearningPause title="暂停一下" prompt="先用一句话说出本讲最重要的概念，再继续学习解题方法。" />
+              </div>
+            )}
+
+            {showStage(3) && (
+              <div id="lecture-stage-3">
+                <MethodSection methods={content.coreMethods} />
+                <LearningPause title="想一想" prompt="接下来每道题先说出所属知识主线、题型和第一步，再展开计算或证明。" />
+                <ExampleSection questions={content.typicalQuestions} threads={knowledgeThreads} lectureId={id} />
+                <ErrorAnalysisSection mistakes={content.commonMistakes} />
+                <LearningPause title="检查一下" prompt="回看刚才的例题：关键词圈了吗？题型和第一步说清楚了吗？休息3分钟后再做变式训练。" />
+              </div>
+            )}
+
+            {showStage(4) && (
+              <div id="lecture-stage-4">
+                <ExerciseSection
+                  basic={content.exercises.basic}
+                  intermediate={content.exercises.intermediate}
+                  challenge={content.exercises.challenge}
+                  knowledgeTransfer={content.exercises.knowledgeTransfer}
+                  lectureId={id}
+                  lectureTitle={displayMeta.title}
+                />
+                <LearningPause title="说一说" prompt="请用一句话说出本节核心知识，再说出它从哪里来、下一步会用到哪里。" />
+                <OralTaskSection task={content.oralTask} lectureId={id} />
+
+                {content.errorCard.fields.errorNumber && (
+                  <section className="mb-8 p-4 bg-white rounded-lg border border-gray-200">
+                    <h2 className="font-semibold text-gray-800 mb-3">错题复盘卡</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                      {[
+                        ['编号', content.errorCard.fields.errorNumber],
+                        ['类型', content.errorCard.fields.errorType],
+                        ['错因', content.errorCard.fields.errorReason],
+                        ['正确方法', content.errorCard.fields.correctMethod],
+                        ['同类再练', content.errorCard.fields.similarPractice],
+                      ].map(([label, value]) => (
+                        <div key={label} className={label === '同类再练' ? 'md:col-span-2' : ''}>
+                          <div className="flex gap-2">
+                            <span className="font-medium text-gray-700 flex-shrink-0">{label}：</span>
+                            <span className="text-gray-600"><MathText>{value}</MathText></span>
+                          </div>
+                          {label === '同类再练' && (
+                            <GeometryExampleDiagram
+                              lectureId={id}
+                              problem={value}
+                              context="exercise"
+                              diagramId="error-card-similar"
+                            />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </div>
             )}
           </>
         ) : loadError ? (
@@ -270,25 +375,44 @@ export default function LecturePage() {
         )}
       </Suspense>
 
-      {displayAnimations.length > 0 && (
-        <section className="mb-8 p-4 bg-white rounded-lg border border-gray-200">
-          <h2 className="font-semibold text-gray-800 mb-3">动图演示</h2>
-          <div className="grid grid-cols-1 gap-4">
-            {displayAnimations.map((anim) => (
-              <AnimationPlayer key={anim.id} animationId={anim.id} />
-            ))}
-          </div>
-        </section>
+      {showStage(4) && lessonSupport && <AdhdLessonClosure support={lessonSupport} lectureId={id} />}
+
+      {focusMode && (
+        <div className="flex justify-between items-center my-6 p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+          <button
+            type="button"
+            disabled={activeStage <= 1}
+            onClick={() => setActiveStage(Math.max(1, activeStage - 1) as 1 | 2 | 3 | 4)}
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-indigo-200 text-indigo-800 disabled:opacity-40"
+          >
+            ← 上一关
+          </button>
+          <span className="text-xs font-semibold text-indigo-900">当前：{stageItems[activeStage - 1].label}</span>
+          <button
+            type="button"
+            disabled={activeStage >= 4}
+            onClick={() => setActiveStage(Math.min(4, activeStage + 1) as 1 | 2 | 3 | 4)}
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white disabled:opacity-40"
+          >
+            下一关 →
+          </button>
+        </div>
       )}
 
-      {lessonSupport && <AdhdLessonClosure support={lessonSupport} lectureId={id} />}
-
-      <div className="flex justify-between mt-8 pt-4 border-t border-gray-200">
+      <div className="flex flex-wrap justify-between gap-3 mt-8 pt-4 border-t border-gray-200">
         {prevLecture ? (
           <Link to={`/lectures/${prevId}`} className="text-primary-600 hover:text-primary-700 font-medium">
             ← 第{prevId}讲：{prevLecture.title}
           </Link>
         ) : <div />}
+        {recommendedNextLecture && (
+          <Link
+            to={`/lectures/${recommendedNextLecture.id}`}
+            className="px-3 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 hover:bg-sky-100 text-sm font-semibold"
+          >
+            🧭 推荐因果下一讲：第{recommendedNextLecture.id}讲 →
+          </Link>
+        )}
         {nextLecture ? (
           <Link to={`/lectures/${nextId}`} className="text-primary-600 hover:text-primary-700 font-medium">
             第{nextId}讲：{nextLecture.title} →
