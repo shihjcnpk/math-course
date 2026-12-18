@@ -173,6 +173,7 @@ const rows = []
 let promptDiagramTotal = 0
 let answerDiagramTotal = 0
 let variationDiagramTotal = 0
+let conceptDiagramTotal = 0
 let missingPromptTotal = 0
 let missingAnswerTotal = 0
 let missingVariationTotal = 0
@@ -195,18 +196,21 @@ try {
     const base = await evaluate(client, `(() => {
       const text = document.body.innerText
       const figures = [...document.querySelectorAll('figure[data-problem-diagram]')]
+      const conceptFigures = [...document.querySelectorAll('figure[data-concept-diagram]')]
+      const isInvalidSvg = figure => {
+        const svg = figure.querySelector('svg')
+        if (!svg) return true
+        const rect = svg.getBoundingClientRect()
+        return !svg.getAttribute('viewBox') || rect.width < 100 || rect.height < 50
+      }
       return {
         title: document.querySelector('h1')?.innerText ?? '',
         blank: text.trim().length < 200,
         loadError: text.includes('课程内容加载失败'),
         replacementCharacter: text.includes('\uFFFD'),
         formalQuantifiers: /[∀∃]/.test(text),
-        invalidFigures: figures.filter(figure => {
-          const svg = figure.querySelector('svg')
-          if (!svg) return true
-          const rect = svg.getBoundingClientRect()
-          return !svg.getAttribute('viewBox') || rect.width < 100 || rect.height < 50
-        }).length,
+        conceptFigures: conceptFigures.length,
+        invalidFigures: figures.filter(isInvalidSvg).length + conceptFigures.filter(isInvalidSvg).length,
       }
     })()`)
 
@@ -270,7 +274,7 @@ try {
     }
 
     const finalState = await evaluate(client, `(() => {
-      const figures = [...document.querySelectorAll('figure[data-problem-diagram]')]
+      const figures = [...document.querySelectorAll('figure[data-problem-diagram], figure[data-concept-diagram]')]
       return {
         invalidFigures: figures.filter(figure => {
           const svg = figure.querySelector('svg')
@@ -288,6 +292,7 @@ try {
     promptDiagramTotal += lecturePromptCount
     answerDiagramTotal += lectureAnswerCount
     variationDiagramTotal += variationState.count
+    conceptDiagramTotal += base.conceptFigures
     missingPromptTotal += lectureMissingPrompt
     missingAnswerTotal += lectureMissingAnswer
     missingVariationTotal += variationState.missingPrompt + variationState.missingAnswer
@@ -311,7 +316,7 @@ try {
   for (const lectureId of [24, 33, 36, 44]) {
     await navigate(client, lectureUrl(lectureId))
     const mobile = await evaluate(client, `(() => {
-      const figures = [...document.querySelectorAll('figure[data-problem-diagram]')]
+      const figures = [...document.querySelectorAll('figure[data-problem-diagram], figure[data-concept-diagram]')]
       return {
         lectureId: ${lectureId},
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -348,6 +353,7 @@ try {
 
 * 状态：**${passed ? '通过' : '未通过'}**
 * 浏览器逐页检查：48/48 讲
+* 概念第一性原理推证图累计渲染：${conceptDiagramTotal}
 * 分层训练题干图累计渲染：${promptDiagramTotal}
 * 展开答案图累计渲染：${answerDiagramTotal}
 * 主例题与变式区图累计渲染：${variationDiagramTotal}
@@ -388,7 +394,7 @@ ${uniqueErrors.length ? uniqueErrors.map(error => `* ${error}`).join('\n') : '* 
 
   await fs.writeFile(path.join(root, 'reports', 'visual_runtime_check.md'), report, 'utf8')
   client.close()
-  console.log(`视觉运行验收：${passed ? '通过' : '未通过'}；48讲，题干图 ${promptDiagramTotal}，答案图 ${answerDiagramTotal}，浏览器错误 ${uniqueErrors.length}。`)
+  console.log(`视觉运行验收：${passed ? '通过' : '未通过'}；48讲，概念推证图 ${conceptDiagramTotal}，题干图 ${promptDiagramTotal}，答案图 ${answerDiagramTotal}，浏览器错误 ${uniqueErrors.length}。`)
   if (!passed) process.exitCode = 1
 } finally {
   chrome.kill()

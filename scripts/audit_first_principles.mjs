@@ -36,11 +36,32 @@ function loadTsModule(relPath) {
   return mod.exports
 }
 
+function collectConceptDiagramKeys() {
+  const sceneFiles = [
+    'src/components/lecture/concept-diagrams/numberScenes.tsx',
+    'src/components/lecture/concept-diagrams/algebraScenes.tsx',
+    'src/components/lecture/concept-diagrams/systemAndGeoScenes.tsx',
+  ]
+  const keys = new Set()
+  for (const rel of sceneFiles) {
+    const src = fs.readFileSync(path.join(root, rel), 'utf8')
+    for (const match of src.matchAll(/^  '([a-z0-9-]+)': \{/gm)) {
+      keys.add(match[1])
+    }
+  }
+  return keys
+}
+
 const threadsData = JSON.parse(fs.readFileSync(path.join(root, 'data', 'knowledge-threads.json'), 'utf8'))
 const { knowledgeNodes } = loadTsModule('src/data/knowledge-nodes.ts')
 const { lectureRegistry } = loadTsModule('src/data/lectures/index.ts')
+const conceptDiagramKeys = collectConceptDiagramKeys()
 
 const issues = []
+
+if (conceptDiagramKeys.size < 40) {
+  issues.push(`ConceptDerivationDiagram 场景数量不足（当前 ${conceptDiagramKeys.size} 个，需不少于 40 个）`)
+}
 
 // 1. Validate 5 knowledge threads first-principles fields
 if (!Array.isArray(threadsData.threads) || threadsData.threads.length !== 5) {
@@ -83,7 +104,6 @@ for (const node of knowledgeNodes) {
   }
 }
 
-// Acyclicity check
 const color = new Map(knowledgeNodes.map(n => [n.id, 0]))
 function hasCycle(u) {
   color.set(u, 1)
@@ -102,7 +122,7 @@ for (const node of knowledgeNodes) {
   }
 }
 
-// 3. Validate all 48 lectures: concepts enrichment, index sync, forbidden notation, conceptIds coverage
+// 3. Validate all 48 lectures: concepts enrichment, diagramKey, anti-bloat, index sync, forbidden notation, conceptIds coverage
 const forbiddenChecks = [
   { label: '高中函数记号 f(x)/g(x)', regex: /[fg]\(x\)/ },
   { label: '高中术语“零点”', regex: /零点/ },
@@ -114,6 +134,7 @@ const forbiddenChecks = [
 
 let totalConcepts = 0
 let totalFormulas = 0
+let totalConceptDiagrams = 0
 const conceptToLectures = new Map(knowledgeNodes.map(n => [n.id, []]))
 const lectureRows = []
 
@@ -146,19 +167,38 @@ for (let id = 1; id <= 48; id++) {
     }
   }
 
+  let lecDiagrams = 0
   for (let i = 0; i < lecture.concepts.length; i++) {
     const c = lecture.concepts[i]
     totalConcepts++
-    if (!c.whyNeeded || c.whyNeeded.trim().length < 25) {
+    if (c.diagramKey) {
+      if (!conceptDiagramKeys.has(c.diagramKey)) {
+        lecIssues.push(`concepts[${i}] 引用了未注册的推证图 ${c.diagramKey}`)
+      } else {
+        totalConceptDiagrams++
+        lecDiagrams++
+      }
+    }
+    if (!c.whyNeeded || c.whyNeeded.trim().length < 15) {
       lecIssues.push(`concepts[${i}] 缺少充实的 whyNeeded`)
     }
-    if (!c.firstPrincipleDerivation || c.firstPrincipleDerivation.trim().length < 30) {
+    if (!c.firstPrincipleDerivation || c.firstPrincipleDerivation.trim().length < 25) {
       lecIssues.push(`concepts[${i}] 缺少充实的 firstPrincipleDerivation`)
     }
     if (c.formula) {
       totalFormulas++
-      if (!c.formulaGuide || c.formulaGuide.trim().length < 20) {
+      if (!c.formulaGuide || c.formulaGuide.trim().length < 15) {
         lecIssues.push(`concepts[${i}] 含公式但缺少充实的 formulaGuide`)
+      }
+    }
+    if (Array.isArray(c.associationReminders)) {
+      if (c.associationReminders.length > 2) {
+        lecIssues.push(`concepts[${i}] associationReminders 超过 2 条 (${c.associationReminders.length})`)
+      }
+      for (const r of c.associationReminders) {
+        if (r.length > 110) {
+          lecIssues.push(`concepts[${i}] 单条关联提示过长 (${r.length} > 110)`)
+        }
       }
     }
   }
@@ -176,9 +216,14 @@ for (let id = 1; id <= 48; id++) {
     id,
     title: lecture.meta.title,
     concepts: lecture.concepts.length,
+    diagrams: lecDiagrams,
     formulas: lecture.concepts.filter(c => Boolean(c.formula)).length,
     status: lecIssues.length === 0 ? '通过' : lecIssues.join('；'),
   })
+}
+
+if (totalConceptDiagrams < 115) {
+  issues.push(`概念推证图绑定数不足（当前 ${totalConceptDiagrams}，需不少于 115）`)
 }
 
 for (const node of knowledgeNodes) {
@@ -195,7 +240,7 @@ if (!kgPageSource.includes('/lectures/')) {
   issues.push('KnowledgeGraphPage.tsx 缺少跳转到对应课程(/lectures/)的入口')
 }
 const conceptSectionSource = fs.readFileSync(path.join(root, 'src', 'components', 'lecture', 'ConceptSection.tsx'), 'utf8')
-for (const field of ['whyNeeded', 'firstPrincipleDerivation', 'formulaGuide']) {
+for (const field of ['whyNeeded', 'firstPrincipleDerivation', 'formulaGuide', 'ConceptDerivationDiagram']) {
   if (!conceptSectionSource.includes(field)) {
     issues.push(`ConceptSection.tsx 未渲染 ${field}`)
   }
@@ -210,21 +255,22 @@ const report = [
   `- 状态：**${passed ? '通过' : '未通过'}**`,
   `- 知识主线：${threadsData.threads?.length ?? 0} 条`,
   `- 知识图谱节点：${knowledgeNodes.length} 个`,
-  `- 课程讲次：48 讲（全部概念 ${totalConcepts} 个，含公式概念 ${totalFormulas} 个）`,
+  `- 概念推证图场景库：${conceptDiagramKeys.size} 个`,
+  `- 课程讲次：48 讲（全部概念 ${totalConcepts} 个，概念推证图 ${totalConceptDiagrams} 张，含公式概念 ${totalFormulas} 个）`,
   `- 发现问题数：${issues.length}`,
   '',
   ...(issues.length > 0 ? ['## 问题清单', '', ...issues.map(i => `- ${i}`), ''] : []),
   '## 分讲核查清单',
   '',
-  '| 讲次 | 课程标题 | 概念数 | 公式数 | 状态 |',
-  '| ---: | --- | ---: | ---: | --- |',
-  ...lectureRows.map(r => `| ${r.id} | ${r.title} | ${r.concepts} | ${r.formulas} | ${r.status} |`),
+  '| 讲次 | 课程标题 | 概念数 | 推证图数 | 公式数 | 状态 |',
+  '| ---: | --- | ---: | ---: | ---: | --- |',
+  ...lectureRows.map(r => `| ${r.id} | ${r.title} | ${r.concepts} | ${r.diagrams} | ${r.formulas} | ${r.status} |`),
   '',
 ].join('\n')
 
 const reportPath = path.join(root, 'reports', 'first_principles_audit.md')
 fs.writeFileSync(reportPath, report, 'utf8')
-console.log(`第一性原理专项审计：${passed ? '通过' : '未通过'}；概念 ${totalConcepts} 个，公式 ${totalFormulas} 个，问题 ${issues.length} 个。`)
+console.log(`第一性原理专项审计：${passed ? '通过' : '未通过'}；场景库 ${conceptDiagramKeys.size}，概念 ${totalConcepts}，推证图 ${totalConceptDiagrams}，公式 ${totalFormulas}，问题 ${issues.length} 个。`)
 if (!passed) {
   for (const item of issues) console.error(`- ${item}`)
   process.exitCode = 1

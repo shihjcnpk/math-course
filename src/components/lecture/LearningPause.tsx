@@ -5,9 +5,12 @@ interface Props {
 
 export default function LearningPause({ title, prompt }: Props) {
   return (
-    <aside className="mb-8 rounded-lg border border-cyan-200 bg-cyan-50 px-4 py-3" aria-label={title}>
-      <p className="text-sm font-semibold text-cyan-900">【{title}】</p>
-      <p className="mt-1 text-sm text-cyan-800">{prompt}</p>
+    <aside
+      className="mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-cyan-200 bg-cyan-50/70 px-3 py-2 text-xs"
+      aria-label={title}
+    >
+      <span className="font-semibold text-cyan-900">【{title}】</span>
+      <span className="text-cyan-800">{prompt}</span>
     </aside>
   )
 }

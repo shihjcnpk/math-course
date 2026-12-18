@@ -68,6 +68,8 @@ export interface ConceptExplanation {
   formula?: string
   /** 公式符号与变量拆解：每个字母含义、限制条件与生活场景迁移 */
   formulaGuide?: string
+  /** 第一性原理推证配图键值（由 ConceptDerivationDiagram 渲染响应式 SVG） */
+  diagramKey?: string
   /** Related reminders */
   associationReminders: string[]
 }
